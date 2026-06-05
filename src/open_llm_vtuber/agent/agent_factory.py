@@ -3,6 +3,7 @@ from loguru import logger
 
 from .agents.agent_interface import AgentInterface
 from .agents.basic_memory_agent import BasicMemoryAgent
+from .agents.cognitive_runtime_agent import CognitiveRuntimeAgent
 from .stateless_llm_factory import LLMFactory as StatelessLLMFactory
 from .agents.hume_ai import HumeAIAgent
 from .agents.letta_agent import LettaAgent
@@ -127,6 +128,10 @@ class AgentFactory:
                 host=settings.get("host"),
                 port=settings.get("port"),
             )
+
+        elif conversation_agent_choice == "cognitive_runtime_agent":
+            settings = agent_settings.get("cognitive_runtime_agent", {}) or {}
+            return CognitiveRuntimeAgent(**settings)
 
         else:
             raise ValueError(f"Unsupported agent type: {conversation_agent_choice}")

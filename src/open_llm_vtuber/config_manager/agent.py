@@ -4,7 +4,7 @@ different types of agents.
 """
 
 from pydantic import BaseModel, Field
-from typing import Dict, ClassVar, Optional, Literal, List
+from typing import Dict, ClassVar, Optional, Literal, List, Union
 from .i18n import I18nMixin, Description
 from .stateless_llm import StatelessLLMConfigs
 
@@ -172,6 +172,53 @@ class LettaConfig(I18nMixin, BaseModel):
     }
 
 
+class CognitiveRuntimeAgentConfig(I18nMixin, BaseModel):
+    """Configuration for an external cognitive_runtime sidecar agent."""
+
+    endpoint: str = Field("http://127.0.0.1:8765", alias="endpoint")
+    user_id: str = Field("default", alias="user_id")
+    timeout: float = Field(60.0, alias="timeout")
+    display_name: str = Field("Aya", alias="display_name")
+    avatar: Optional[str] = Field(None, alias="avatar")
+    expression_map: Optional[Dict[str, Union[str, int]]] = Field(
+        None, alias="expression_map"
+    )
+    error_response_text: str = Field(
+        "…訊號不太好，你剛剛說什麼？", alias="error_response_text"
+    )
+
+    DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
+        "endpoint": Description(
+            en="HTTP endpoint of the cognitive_runtime sidecar",
+            zh="cognitive_runtime sidecar 的 HTTP 地址",
+        ),
+        "user_id": Description(
+            en="User id passed to cognitive_runtime",
+            zh="传给 cognitive_runtime 的用户 ID",
+        ),
+        "timeout": Description(
+            en="Timeout in seconds for one cognitive_runtime turn",
+            zh="单次 cognitive_runtime 回合的超时时间（秒）",
+        ),
+        "display_name": Description(
+            en="Display name used for responses from cognitive_runtime",
+            zh="cognitive_runtime 回复在前端显示的名称",
+        ),
+        "avatar": Description(
+            en="Avatar used for responses from cognitive_runtime",
+            zh="cognitive_runtime 回复在前端显示的头像",
+        ),
+        "expression_map": Description(
+            en="Map cognitive_runtime avatar expressions to Live2D expression names or indexes",
+            zh="将 cognitive_runtime 表情映射到 Live2D 表情名称或索引",
+        ),
+        "error_response_text": Description(
+            en="Fallback text when the cognitive_runtime sidecar is unavailable",
+            zh="cognitive_runtime sidecar 不可用时的兜底回复",
+        ),
+    }
+
+
 class AgentSettings(I18nMixin, BaseModel):
     """Settings for different types of agents."""
 
@@ -181,6 +228,9 @@ class AgentSettings(I18nMixin, BaseModel):
     mem0_agent: Optional[Mem0Config] = Field(None, alias="mem0_agent")
     hume_ai_agent: Optional[HumeAIConfig] = Field(None, alias="hume_ai_agent")
     letta_agent: Optional[LettaConfig] = Field(None, alias="letta_agent")
+    cognitive_runtime_agent: Optional[CognitiveRuntimeAgentConfig] = Field(
+        None, alias="cognitive_runtime_agent"
+    )
 
     DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
         "basic_memory_agent": Description(
@@ -193,6 +243,10 @@ class AgentSettings(I18nMixin, BaseModel):
         "letta_agent": Description(
             en="Configuration for Letta agent", zh="Letta 代理配置"
         ),
+        "cognitive_runtime_agent": Description(
+            en="Configuration for external cognitive_runtime sidecar agent",
+            zh="外部 cognitive_runtime sidecar 代理配置",
+        ),
     }
 
 
@@ -200,7 +254,11 @@ class AgentConfig(I18nMixin, BaseModel):
     """This class contains all of the configurations related to agent."""
 
     conversation_agent_choice: Literal[
-        "basic_memory_agent", "mem0_agent", "hume_ai_agent", "letta_agent"
+        "basic_memory_agent",
+        "mem0_agent",
+        "hume_ai_agent",
+        "letta_agent",
+        "cognitive_runtime_agent",
     ] = Field(..., alias="conversation_agent_choice")
     agent_settings: AgentSettings = Field(..., alias="agent_settings")
     llm_configs: StatelessLLMConfigs = Field(..., alias="llm_configs")

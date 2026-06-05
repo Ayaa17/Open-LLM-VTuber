@@ -75,6 +75,27 @@ character_config:
         config_id: '' # 可选
         idle_timeout: 15 # 空闲超时断开连接的秒数
 
+      cognitive_runtime_agent:
+        # 外部 cognitive_runtime sidecar。请先启动：
+        # uv run uvicorn adapters.open_llm_vtuber_server:app --host 127.0.0.1 --port 8765
+        endpoint: 'http://127.0.0.1:8765'
+        user_id: 'default'
+        timeout: 60.0
+        display_name: 'Aya'
+        avatar: ''
+        error_response_text: '…訊號不太好，你剛剛說什麼？'
+        expression_map:
+          neutral: 'neutral'
+          soft_smile: 'joy'
+          bright_smile: 'joy'
+          curious: 'surprise'
+          thinking: 'neutral'
+          tired: 'sadness'
+          annoyed: 'anger'
+          guarded: 'anger'
+          concerned: 'sadness'
+          embarrassed: 'surprise'
+
       # MemGPT 配置：MemGPT 暂时被移除
       ##
 

@@ -72,6 +72,19 @@ class ServiceContext:
         self.send_text: Callable = None
         self.client_uid: str = None
 
+    @staticmethod
+    def _basic_memory_mcp_settings(agent_config: AgentConfig) -> tuple[bool, list[str]]:
+        """Return MCP settings only for the basic memory agent."""
+        if agent_config.conversation_agent_choice != "basic_memory_agent":
+            return False, []
+        basic_settings = agent_config.agent_settings.basic_memory_agent
+        if basic_settings is None:
+            return False, []
+        return (
+            bool(basic_settings.use_mcpp),
+            list(basic_settings.mcp_enabled_servers or []),
+        )
+
     def __str__(self):
         return (
             f"ServiceContext:\n"
@@ -239,9 +252,12 @@ class ServiceContext:
         self.client_uid = client_uid
 
         # Initialize session-specific MCP components
+        use_mcpp, mcp_enabled_servers = self._basic_memory_mcp_settings(
+            self.character_config.agent_config
+        )
         await self._init_mcp_components(
-            self.character_config.agent_config.agent_settings.basic_memory_agent.use_mcpp,
-            self.character_config.agent_config.agent_settings.basic_memory_agent.mcp_enabled_servers,
+            use_mcpp,
+            mcp_enabled_servers,
         )
 
         logger.debug(f"Loaded service context with cache: {character_config}")
@@ -278,10 +294,10 @@ class ServiceContext:
         self.init_vad(config.character_config.vad_config)
 
         # Initialize shared ToolAdapter if it doesn't exist yet
-        if (
-            not self.tool_adapter
-            and config.character_config.agent_config.agent_settings.basic_memory_agent.use_mcpp
-        ):
+        use_mcpp, mcp_enabled_servers = self._basic_memory_mcp_settings(
+            config.character_config.agent_config
+        )
+        if not self.tool_adapter and use_mcpp:
             if not self.mcp_server_registery:
                 logger.info(
                     "Initializing shared ServerRegistry within load_from_config."
@@ -292,8 +308,8 @@ class ServiceContext:
 
         # Initialize MCP Components before initializing Agent
         await self._init_mcp_components(
-            config.character_config.agent_config.agent_settings.basic_memory_agent.use_mcpp,
-            config.character_config.agent_config.agent_settings.basic_memory_agent.mcp_enabled_servers,
+            use_mcpp,
+            mcp_enabled_servers,
         )
 
         # init agent from character config

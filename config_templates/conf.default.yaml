@@ -84,6 +84,27 @@ character_config:
         host: 'api.hume.ai' # Do not change this in most cases
         config_id: '' # Optional
         idle_timeout: 15 # How many seconds to wait before disconnecting
+
+      cognitive_runtime_agent:
+        # External cognitive_runtime sidecar. Start it first:
+        # uv run uvicorn adapters.open_llm_vtuber_server:app --host 127.0.0.1 --port 8765
+        endpoint: 'http://127.0.0.1:8765'
+        user_id: 'default'
+        timeout: 60.0
+        display_name: 'Aya'
+        avatar: ''
+        error_response_text: '…訊號不太好，你剛剛說什麼？'
+        expression_map:
+          neutral: 'neutral'
+          soft_smile: 'joy'
+          bright_smile: 'joy'
+          curious: 'surprise'
+          thinking: 'neutral'
+          tired: 'sadness'
+          annoyed: 'anger'
+          guarded: 'anger'
+          concerned: 'sadness'
+          embarrassed: 'surprise'
  
       # MemGPT Configurations: MemGPT is temporarily removed
       ##
